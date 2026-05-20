@@ -1,6 +1,11 @@
 from typing import Dict, List
 from paddleocr import PaddleOCR
-from app.core.config import settings
+from app.core.config import gpu_runtime_available, settings
+
+
+SUPPORTED_OCR_VERSIONS = {"PP-OCR", "PP-OCRv2", "PP-OCRv3", "PP-OCRv4"}
+SUPPORTED_OCR_LANGS = {"en", "korean", "japan", "ch", "chinese_cht", "ta", "te", "ka", "latin", "arabic", "cyrillic", "devanagari"}
+LANG_FALLBACKS = {"bn": "en"}
 
 
 class PaddleOcrService:
@@ -8,15 +13,21 @@ class PaddleOcrService:
         self._engines: Dict[str, PaddleOCR] = {}
 
     def _get_engine(self, lang: str) -> PaddleOCR:
-        if lang not in self._engines:
-            self._engines[lang] = PaddleOCR(
+        engine_lang = LANG_FALLBACKS.get(lang, lang)
+        if engine_lang not in SUPPORTED_OCR_LANGS:
+            engine_lang = "en"
+
+        if engine_lang not in self._engines:
+            use_gpu = settings.use_gpu and gpu_runtime_available()
+            ocr_version = settings.ocr_version if settings.ocr_version in SUPPORTED_OCR_VERSIONS else "PP-OCRv4"
+            self._engines[engine_lang] = PaddleOCR(
                 use_angle_cls=settings.ocr_use_angle_cls,
-                lang=lang,
-                use_gpu=settings.use_gpu,
-                ocr_version=settings.ocr_version,
+                lang=engine_lang,
+                use_gpu=use_gpu,
+                ocr_version=ocr_version,
                 show_log=False,
             )
-        return self._engines[lang]
+        return self._engines[engine_lang]
 
     def run_ocr(self, image, lang_strategy: str) -> List[Dict]:
         if lang_strategy == "mixed":

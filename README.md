@@ -20,7 +20,7 @@ Production-ready, modular PDF intelligence platform that converts PDFs to editab
 pip install -r requirements.txt
 ```
 
-3. Start Redis:
+3. If you are running outside Docker Compose, start Redis:
 
 ```
 docker run --rm -p 6379:6379 redis:7
@@ -48,6 +48,8 @@ curl -F "file=@sample.pdf" http://localhost:8000/upload
 docker compose up --build
 ```
 
+This starts the API, worker, and Redis together.
+
 ## Configuration
 
-See `.env.example` for available settings.
+See `.env` for available settings.

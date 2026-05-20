@@ -46,6 +46,12 @@ class LocalStorage:
     def open_binary(self, path: Path) -> BinaryIO:
         return open(path, "rb")
 
+    def delete_file(self, path: Path) -> None:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
     def _safe_filename(self, filename: str) -> str:
         keep = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_."
         return "".join([c if c in keep else "_" for c in filename])

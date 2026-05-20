@@ -9,7 +9,7 @@ python-docx==1.1.2
 pymupdf==1.24.7
 pdf2docx==0.5.8
 paddleocr==2.7.3
-paddlepaddle==2.6.1
+paddlepaddle-gpu==2.6.2
 opencv-python-headless==4.10.0.84
 numpy==1.26.4
 pillow==10.4.0

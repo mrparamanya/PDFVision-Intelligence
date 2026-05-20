@@ -2,6 +2,22 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def gpu_runtime_available() -> bool:
+    try:
+        import paddle
+    except Exception:
+        return False
+
+    is_compiled_with_cuda = getattr(paddle, "is_compiled_with_cuda", None)
+    if callable(is_compiled_with_cuda):
+        try:
+            return bool(is_compiled_with_cuda())
+        except Exception:
+            return False
+
+    return False
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -21,8 +37,8 @@ class Settings(BaseSettings):
     ocr_langs: str = Field(default="en,bn", alias="OCR_LANGS")
     use_gpu: bool = Field(default=False, alias="USE_GPU")
     ocr_use_angle_cls: bool = Field(default=True, alias="OCR_USE_ANGLE_CLS")
-    ocr_version: str = Field(default="PP-OCRv5", alias="OCR_VERSION")
-    structure_version: str = Field(default="PP-StructureV3", alias="STRUCTURE_VERSION")
+    ocr_version: str = Field(default="PP-OCRv4", alias="OCR_VERSION")
+    structure_version: str = Field(default="PP-StructureV2", alias="STRUCTURE_VERSION")
 
     pdf_render_dpi: int = Field(default=300, alias="PDF_RENDER_DPI")
     max_pages_per_job: int = Field(default=500, alias="MAX_PAGES_PER_JOB")

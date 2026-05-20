@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 from app.core.celery_app import celery_app
 from app.storage.job_store import JobStore
 from app.storage.local_storage import LocalStorage
@@ -28,6 +29,7 @@ def process_pdf_job(self, job_id: str) -> str:
         output_path = storage.get_output_path(job_id)
         metadata = pipeline.process(job_id, input_path, output_path)
         job_store.update_job(job_id, status="completed", metadata=metadata, output_path=str(output_path))
+        storage.delete_file(Path(input_path))
         return job_id
     except Exception as exc:
         logger.exception("Job failed: %s", job_id)
